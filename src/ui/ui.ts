@@ -127,6 +127,7 @@ async function start(): Promise<void> {
   const text = await api.getStrings();
   t = text.strings;
   document.documentElement.lang = text.language;
+  document.body.classList.toggle('mac', navigator.userAgent.includes('Macintosh'));
   document.querySelectorAll<HTMLElement>('[data-text]').forEach((node) => {
     node.textContent = t[node.dataset.text as keyof Strings];
   });

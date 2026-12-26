@@ -253,6 +253,8 @@ function createWindow(): void {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // Windows ties notifications to this id; it must match build.appId in package.json.
+  app.setAppUserModelId('io.github.dexterns88.chatroost');
   app.userAgentFallback = chromeUserAgent(app.userAgentFallback);
   app.on('second-instance', showWindow);
   app.on('activate', showWindow);
