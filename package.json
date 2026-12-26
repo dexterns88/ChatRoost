@@ -31,8 +31,8 @@
       "hardenedRuntime": false,
       "category": "public.app-category.social-networking",
       "extendInfo": {
-        "NSCameraUsageDescription": "Kamera se koristi za video pozive.",
-        "NSMicrophoneUsageDescription": "Mikrofon se koristi za pozive i glasovne poruke."
+        "NSCameraUsageDescription": "ChatRoost uses the camera for video calls.",
+        "NSMicrophoneUsageDescription": "ChatRoost uses the microphone for calls and voice messages."
       }
     }
   },

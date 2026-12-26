@@ -3,7 +3,7 @@
 # ChatRoost
 
 WhatsApp, Messenger and your other chat services in one desktop window.
-Built with Electron and TypeScript. The interface is currently in Serbian.
+Built with Electron and TypeScript. The interface is in English and Serbian.
 
 ![Adding a service in ChatRoost](docs/screenshot.png)
 
@@ -14,6 +14,7 @@ Built with Electron and TypeScript. The interface is currently in Serbian.
 - Unread counts on each service and on the Dock icon
 - Native notifications that open the service they came from
 - Per-service mute, rename, reorder and remove (right-click the icon)
+- Follows the system language, or pick one under View → Language
 - Shortcuts: `Cmd+1`–`9` switch service, `Cmd+N` add, `Cmd+R` reload
 
 Screen sharing in calls is not supported.

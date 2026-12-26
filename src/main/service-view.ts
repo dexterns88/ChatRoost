@@ -1,6 +1,7 @@
 import { BrowserWindow, Menu, WebContentsView, clipboard, session, shell, systemPreferences } from 'electron';
 import type { Session, WebContents } from 'electron';
 import path from 'node:path';
+import { strings } from './strings';
 import { isRedirector, isWebUrl, sameSite, unreadFromTitle } from './util';
 
 const ALLOWED_PERMISSIONS = new Set(['notifications', 'media', 'fullscreen', 'clipboard-sanitized-write', 'clipboard-read']);
@@ -144,25 +145,26 @@ export class ServiceView {
 }
 
 function showContextMenu(contents: WebContents, params: Electron.ContextMenuParams): void {
+  const t = strings();
   const items: Electron.MenuItemConstructorOptions[] = [];
   for (const word of params.dictionarySuggestions)
     items.push({ label: word, click: () => contents.replaceMisspelling(word) });
   if (items.length) items.push({ type: 'separator' });
   if (isWebUrl(params.linkURL)) {
     items.push(
-      { label: 'Otvori link u browseru', click: () => void shell.openExternal(params.linkURL) },
-      { label: 'Kopiraj link', click: () => clipboard.writeText(params.linkURL) },
+      { label: t.openLink, click: () => void shell.openExternal(params.linkURL) },
+      { label: t.copyLink, click: () => clipboard.writeText(params.linkURL) },
     );
   }
   if (params.mediaType === 'image') {
     items.push(
-      { label: 'Kopiraj sliku', click: () => contents.copyImageAt(params.x, params.y) },
-      { label: 'Sačuvaj sliku…', click: () => contents.downloadURL(params.srcURL) },
+      { label: t.copyImage, click: () => contents.copyImageAt(params.x, params.y) },
+      { label: t.saveImage, click: () => contents.downloadURL(params.srcURL) },
     );
   }
-  if (params.isEditable) items.push({ label: 'Iseci', role: 'cut', enabled: params.editFlags.canCut });
+  if (params.isEditable) items.push({ label: t.cut, role: 'cut', enabled: params.editFlags.canCut });
   if (params.isEditable || params.selectionText)
-    items.push({ label: 'Kopiraj', role: 'copy', enabled: params.editFlags.canCopy });
-  if (params.isEditable) items.push({ label: 'Nalepi', role: 'paste', enabled: params.editFlags.canPaste });
+    items.push({ label: t.copy, role: 'copy', enabled: params.editFlags.canCopy });
+  if (params.isEditable) items.push({ label: t.paste, role: 'paste', enabled: params.editFlags.canPaste });
   if (items.length) Menu.buildFromTemplate(items).popup();
 }

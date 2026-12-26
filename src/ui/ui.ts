@@ -11,6 +11,7 @@ const formError = $('form-error');
 let current: AppState = { services: [] };
 let catalog: CatalogEntry[] = [];
 let renameId: string | undefined;
+let t: Strings; // Set by start() before anything is shown.
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -55,7 +56,7 @@ function render(state: AppState): void {
       button.append(tile(service), el('span', 'name', service.name));
       if (service.unread) {
         const badge = el('span', 'badge', service.unread > 99 ? '99+' : String(service.unread));
-        badge.setAttribute('aria-label', `Nepročitano: ${service.unread}`);
+        badge.setAttribute('aria-label', t.unread.replace('{n}', String(service.unread)));
         button.append(badge);
       }
       button.onclick = () => api.select(service.id);
@@ -74,14 +75,14 @@ function renderMessage(active: ServiceState | undefined): void {
   const button = el('button', 'primary');
   if (active) {
     message.append(
-      el('h2', '', `${active.name} se nije učitao`),
-      el('p', '', `Proveri internet vezu, pa pokušaj ponovo. (${active.error})`),
+      el('h2', '', t.loadFailed.replace('{name}', () => active.name)),
+      el('p', '', t.loadFailedDetail.replace('{error}', active.error ?? '')),
     );
-    button.textContent = 'Pokušaj ponovo';
+    button.textContent = t.tryAgain;
     button.onclick = () => api.reload(active.id);
   } else {
-    message.append(el('h2', '', 'Nema dodatih servisa'), el('p', '', 'Dodaj prvi servis i prijavi se na svoj nalog.'));
-    button.textContent = 'Dodaj servis';
+    message.append(el('h2', '', t.empty), el('p', '', t.emptyDetail));
+    button.textContent = t.addService;
     button.onclick = () => openDialog();
   }
   message.append(button);
@@ -91,8 +92,8 @@ function openDialog(id?: string): void {
   if (dialogEl.open) return;
   renameId = id;
   const service = current.services.find((s) => s.id === id);
-  $('dialog-title').textContent = service ? 'Preimenuj servis' : 'Dodaj servis';
-  $('submit').textContent = service ? 'Sačuvaj' : 'Dodaj';
+  $('dialog-title').textContent = service ? t.renameService : t.addService;
+  $('submit').textContent = service ? t.save : t.add;
   $('new-only').hidden = $('url-field').hidden = Boolean(service);
   urlInput.value = '';
   nameInput.value = service?.name ?? '';
@@ -122,13 +123,20 @@ $('form').onsubmit = async (event) => {
   else dialogEl.close();
 };
 
-api.onState(render);
-api.onOpenDialog(openDialog);
-void api.getState().then(render);
-void api.getCatalog().then((entries) => {
-  catalog = entries;
+async function start(): Promise<void> {
+  const text = await api.getStrings();
+  t = text.strings;
+  document.documentElement.lang = text.language;
+  document.querySelectorAll<HTMLElement>('[data-text]').forEach((node) => {
+    node.textContent = t[node.dataset.text as keyof Strings];
+  });
+  $('nav').setAttribute('aria-label', t.services);
+  $('add').setAttribute('aria-label', t.addService);
+  $('add').title = t.addService;
+
+  catalog = await api.getCatalog();
   $('catalog').replaceChildren(
-    ...entries.map((entry) => {
+    ...catalog.map((entry) => {
       const button = el('button');
       button.type = 'button';
       button.append(tile(entry), el('span', '', entry.name));
@@ -141,4 +149,10 @@ void api.getCatalog().then((entries) => {
       return button;
     }),
   );
-});
+
+  api.onState(render);
+  api.onOpenDialog(openDialog);
+  render(await api.getState());
+}
+
+void start();

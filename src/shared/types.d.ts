@@ -30,7 +30,54 @@ interface ServiceInput {
   url: string;
 }
 
+/** Interface text. {placeholders} are filled in where the text is used. */
+type Strings = Record<
+  | 'services'
+  | 'addService'
+  | 'addServiceMenu'
+  | 'reload'
+  | 'serviceN'
+  | 'view'
+  | 'zoomIn'
+  | 'zoomOut'
+  | 'actualSize'
+  | 'language'
+  | 'systemLanguage'
+  | 'mute'
+  | 'moveUp'
+  | 'moveDown'
+  | 'renameMenu'
+  | 'removeMenu'
+  | 'removeQuestion'
+  | 'removeDetail'
+  | 'remove'
+  | 'cancel'
+  | 'openLink'
+  | 'copyLink'
+  | 'copyImage'
+  | 'saveImage'
+  | 'cut'
+  | 'copy'
+  | 'paste'
+  | 'badUrl'
+  | 'enterName'
+  | 'renameService'
+  | 'add'
+  | 'save'
+  | 'hint'
+  | 'address'
+  | 'name'
+  | 'unread'
+  | 'loadFailed'
+  | 'loadFailedDetail'
+  | 'tryAgain'
+  | 'empty'
+  | 'emptyDetail',
+  string
+>;
+
 interface UiApi {
+  getStrings(): Promise<{ language: string; strings: Strings }>;
   getState(): Promise<AppState>;
   getCatalog(): Promise<CatalogEntry[]>;
   onState(listener: (state: AppState) => void): void;

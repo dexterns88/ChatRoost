@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 const api: UiApi = {
+  getStrings: () => ipcRenderer.invoke('ui:strings'),
   getState: () => ipcRenderer.invoke('ui:state'),
   getCatalog: () => ipcRenderer.invoke('ui:catalog'),
   onState: (listener) => void ipcRenderer.on('state', (_e, state: AppState) => listener(state)),

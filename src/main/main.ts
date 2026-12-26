@@ -2,7 +2,9 @@ import { BrowserWindow, Menu, app, dialog, ipcMain, nativeTheme } from 'electron
 import type { IpcMainEvent, IpcMainInvokeEvent } from 'electron';
 import path from 'node:path';
 import { ServiceView } from './service-view';
-import { catalog, createService, loadServices, saveServices } from './store';
+import { catalog, createService, loadServices, loadSettings, saveServices, saveSettings } from './store';
+import { language, setLanguage, strings } from './strings';
+import type { Language } from './strings';
 import { chromeUserAgent, normalizeUrl } from './util';
 
 const SIDEBAR_WIDTH = 76;
@@ -69,7 +71,7 @@ function openDialog(renameId?: string): void {
 
 function add(input: ServiceInput): string | undefined {
   const url = normalizeUrl(input.url);
-  if (!url) return 'Adresa nije ispravna. Primer: https://web.telegram.org';
+  if (!url) return strings().badUrl;
   const name = input.name.trim() || new URL(url).hostname.replace(/^www\./, '');
   const known = catalog.find((e) => e.url === url);
   const color = CUSTOM_COLORS[views.length % CUSTOM_COLORS.length]!;
@@ -83,7 +85,7 @@ function add(input: ServiceInput): string | undefined {
 
 function rename(id: string, name: string): string | undefined {
   const view = find(id);
-  if (!name.trim()) return 'Unesi naziv.';
+  if (!name.trim()) return strings().enterName;
   if (view) {
     view.service.name = name.trim();
     save();
@@ -103,11 +105,12 @@ function move(id: string, by: number): void {
 async function remove(id: string): Promise<void> {
   const view = find(id);
   if (!view) return;
+  const t = strings();
   const { response } = await dialog.showMessageBox(window, {
     type: 'warning',
-    message: `Ukloniti „${view.service.name}“?`,
-    detail: 'Bićeš odjavljen/a sa ovog servisa u aplikaciji, a sačuvani podaci biće obrisani sa ovog računara. Sam nalog ostaje netaknut.',
-    buttons: ['Ukloni', 'Otkaži'],
+    message: t.removeQuestion.replace('{name}', () => view.service.name),
+    detail: t.removeDetail,
+    buttons: [t.remove, t.cancel],
     defaultId: 1,
     cancelId: 1,
   });
@@ -124,10 +127,11 @@ function showServiceMenu(id: string): void {
   const view = find(id);
   if (!view) return;
   const index = views.indexOf(view);
+  const t = strings();
   Menu.buildFromTemplate([
-    { label: 'Učitaj ponovo', click: () => view.reload() },
+    { label: t.reload, click: () => view.reload() },
     {
-      label: 'Bez zvuka i obaveštenja',
+      label: t.mute,
       type: 'checkbox',
       checked: Boolean(view.service.muted),
       click: () => {
@@ -138,34 +142,48 @@ function showServiceMenu(id: string): void {
       },
     },
     { type: 'separator' },
-    { label: 'Pomeri gore', enabled: index > 0, click: () => move(id, -1) },
-    { label: 'Pomeri dole', enabled: index < views.length - 1, click: () => move(id, 1) },
-    { label: 'Preimenuj…', click: () => openDialog(id) },
+    { label: t.moveUp, enabled: index > 0, click: () => move(id, -1) },
+    { label: t.moveDown, enabled: index < views.length - 1, click: () => move(id, 1) },
+    { label: t.renameMenu, click: () => openDialog(id) },
     { type: 'separator' },
-    { label: 'Ukloni…', click: () => void remove(id) },
+    { label: t.removeMenu, click: () => void remove(id) },
   ]).popup({ window });
 }
 
+function chooseLanguage(chosen?: Language): void {
+  saveSettings({ ...loadSettings(), language: chosen });
+  setLanguage(chosen);
+  buildMenu();
+  dialogOpen = false;
+  window.webContents.reload();
+  refresh();
+}
+
 function buildMenu(): void {
+  const t = strings();
+  const chosen = loadSettings().language;
+  const languageItem = (label: string, value?: Language) =>
+    ({ label, type: 'radio' as const, checked: chosen === value, click: () => chooseLanguage(value) });
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       { role: 'appMenu' },
-      { label: 'Servisi', submenu: [
-        { label: 'Dodaj servis…', accelerator: 'CmdOrCtrl+N', click: () => openDialog() },
-        { label: 'Učitaj ponovo', accelerator: 'CmdOrCtrl+R', click: () => find(activeId)?.reload() },
+      { label: t.services, submenu: [
+        { label: t.addServiceMenu, accelerator: 'CmdOrCtrl+N', click: () => openDialog() },
+        { label: t.reload, accelerator: 'CmdOrCtrl+R', click: () => find(activeId)?.reload() },
         { type: 'separator' },
         ...Array.from({ length: 9 }, (_, i) => ({
-          label: `Servis ${i + 1}`,
+          label: t.serviceN.replace('{n}', String(i + 1)),
           accelerator: `CmdOrCtrl+${i + 1}`,
           click: () => select(views[i]?.service.id),
         })),
       ] },
       { role: 'editMenu' },
-      { label: 'Prikaz', submenu: [
-        { label: 'Uvećaj', accelerator: 'CmdOrCtrl+Plus', click: () => zoom(0.5) },
-        { label: 'Umanji', accelerator: 'CmdOrCtrl+-', click: () => zoom(-0.5) },
-        { label: 'Normalna veličina', accelerator: 'CmdOrCtrl+0', click: () => find(activeId)?.contents.setZoomLevel(0) },
+      { label: t.view, submenu: [
+        { label: t.zoomIn, accelerator: 'CmdOrCtrl+Plus', click: () => zoom(0.5) },
+        { label: t.zoomOut, accelerator: 'CmdOrCtrl+-', click: () => zoom(-0.5) },
+        { label: t.actualSize, accelerator: 'CmdOrCtrl+0', click: () => find(activeId)?.contents.setZoomLevel(0) },
         { type: 'separator' },
+        { label: t.language, submenu: [languageItem(t.systemLanguage), languageItem('English', 'en'), languageItem('Srpski', 'sr')] },
         { role: 'togglefullscreen' },
       ] },
       { role: 'windowMenu' },
@@ -189,6 +207,7 @@ function setUpIpc(): void {
       return fn(...(args as never[]));
     });
 
+  handle('ui:strings', () => ({ language: language() === 'sr' ? 'sr-Latn' : 'en', strings: strings() }));
   handle('ui:state', state);
   handle('ui:catalog', () => catalog);
   handle('ui:add', add);
@@ -240,6 +259,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => { quitting = true; });
   app.on('window-all-closed', () => app.quit());
   void app.whenReady().then(() => {
+    setLanguage(loadSettings().language);
     buildMenu();
     createWindow();
     setUpIpc();
