@@ -1,6 +1,11 @@
-# Builds and starts the app on every push. A version tag (v1.2.3) also creates a draft release.
-name: Build
-on: push
+# Runs only when started by hand: Actions > Release > Run workflow.
+# Builds the version in package.json, checks that it starts on each system and creates
+# a draft release. Publishing the draft creates the version tag.
+name: Release
+on: workflow_dispatch
+concurrency:
+  group: release
+  cancel-in-progress: true
 permissions:
   contents: read
 
@@ -54,22 +59,20 @@ jobs:
           if-no-files-found: ignore
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - name: Check that the tag matches package.json
-        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
       - uses: actions/download-artifact@v8
         with: { pattern: package-*, path: files, merge-multiple: true }
       - name: Create a draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version=$(jq -r .version package.json)
           cd files
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --draft --title "ChatRoost ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release create "v$version" * --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "ChatRoost $version" --generate-notes
