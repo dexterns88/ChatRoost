@@ -22,7 +22,13 @@ Screen sharing in calls is not supported.
 
 ## Install
 
-Download the file for your computer from the [latest release](https://github.com/dexterns88/ChatRoost/releases/latest):
+On a Mac with [Homebrew](https://brew.sh):
+
+```sh
+brew install --cask dexterns88/tap/chatroost
+```
+
+Or download the file for your computer from the [latest release](https://github.com/dexterns88/ChatRoost/releases/latest):
 
 | Computer | File |
 | --- | --- |
