@@ -96,6 +96,10 @@ kbd { display: inline-block; min-width: 36px; padding: 4px 9px; border-radius: 8
 .files dl div { grid-template-columns: 1.2fr 1fr; gap: 20px; border-color: rgb(255 246 230 / 0.25); }
 .files dl div:first-child { padding-top: 0; }
 .files dd { font: 0.9375rem/1.5 ui-monospace, Menlo, monospace; }
+.brew { margin-top: 28px; padding-top: 24px; border-top: 1px solid rgb(255 246 230 / 0.25); }
+.brew pre { margin: 12px 0 16px; overflow-x: auto; font: 0.9375rem/1.6 ui-monospace, Menlo, monospace; }
+#copy { padding: 10px 20px; border: 0; border-radius: 999px; background: var(--cream); color: var(--deep); font: inherit; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+#copy:hover { background: var(--wood); }
 .first-run { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 48px; }
 .first-run h3 { grid-column: 1 / -1; margin: 0; font-size: 1.5rem; line-height: 1.2; }
 .first-run p { margin: 0; }
@@ -119,5 +123,6 @@ footer p + p { margin: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; align-c
 @media (max-width: 480px) {
   dl div { grid-template-columns: 140px 1fr; }
   .files { padding: 20px; }
+  .brew pre { white-space: pre-wrap; }
   .files dl div { grid-template-columns: 1fr; gap: 2px; }
 }

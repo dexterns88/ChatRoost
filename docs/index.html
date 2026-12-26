@@ -107,7 +107,7 @@
   <div class="wrap">
     <div>
       <h2>Download ChatRoost</h2>
-      <p>Pick the file for your computer on the release page. Screen sharing in calls is not supported.</p>
+      <p>Pick the file for your computer on the release page, or use Homebrew on a Mac. Screen sharing in calls is not supported.</p>
       <p>Prefer to build it yourself? The steps are in the <a href="https://github.com/dexterns88/ChatRoost#build-and-run">README</a>.</p>
     </div>
     <div class="files">
@@ -117,6 +117,11 @@
         <div><dt>Windows 10 or 11</dt><dd>windows-x64-setup.exe</dd></div>
       </dl>
       <a class="button" href="https://github.com/dexterns88/ChatRoost/releases/latest">Get the latest release</a>
+      <div class="brew">
+        <p>Or install it on a Mac with <a href="https://brew.sh">Homebrew</a>:</p>
+        <pre tabindex="0" aria-label="Homebrew command"><code id="brew">brew install --cask dexterns88/tap/chatroost</code></pre>
+        <button type="button" id="copy" hidden>Copy command</button>
+      </div>
     </div>
     <div class="first-run">
       <h3>The first time you open it</h3>
@@ -133,5 +138,20 @@
     <p><a href="https://github.com/dexterns88/ChatRoost">Source on GitHub</a> <a href="https://github.com/dexterns88/ChatRoost/issues">Report a problem</a> <a href="https://github.com/dexterns88/ChatRoost/blob/main/LICENSE">MIT license</a></p>
   </div>
 </footer>
+<script>
+  const copy = document.getElementById('copy');
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById('brew').textContent);
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Could not copy, select the text';
+      }
+      setTimeout(() => { copy.textContent = 'Copy command'; }, 2000);
+    });
+  }
+</script>
 </body>
 </html>
