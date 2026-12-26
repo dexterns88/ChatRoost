@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ChatRoost: WhatsApp, Messenger and other chats in one Mac window</title>
+<title>ChatRoost: WhatsApp, Messenger and other chats in one window</title>
 <meta name="description" content="ChatRoost is a free, open-source desktop app that keeps WhatsApp, Messenger and your other chat services in one window.">
 <meta name="theme-color" content="#14524b">
 <link rel="canonical" href="https://dexterns88.github.io/ChatRoost/">
@@ -35,8 +35,8 @@
   <main class="wrap intro">
     <h1>All your chats on one perch.</h1>
     <div>
-      <p>WhatsApp, Messenger and your other chat services in one desktop window. Free and open source, for Mac.</p>
-      <p class="actions"><a class="button" href="#build">Build it on your Mac</a> <a href="https://github.com/dexterns88/ChatRoost">View the source</a></p>
+      <p>WhatsApp, Messenger and your other chat services in one desktop window. Free and open source, for Mac and Windows.</p>
+      <p class="actions"><a class="button" href="#download">Download</a> <a href="https://github.com/dexterns88/ChatRoost">View the source</a></p>
     </div>
   </main>
   <div class="flock" role="group" aria-label="Services you can pick from">
@@ -83,13 +83,14 @@
 <section class="wrap daily">
   <div>
     <h2>Know who wrote, and get there fast</h2>
-    <p>Unread counts show on each service and on the Dock icon. Click a notification and ChatRoost opens the service it came from.</p>
+    <p>Unread counts show on each service and on the Dock icon on a Mac. Click a notification and ChatRoost opens the service it came from.</p>
     <p>The interface is in English and Serbian. It follows your system language unless you choose one.</p>
   </div>
   <dl>
     <div><dt><kbd>⌘</kbd> <kbd>1</kbd> to <kbd>9</kbd></dt><dd>Switch service</dd></div>
     <div><dt><kbd>⌘</kbd> <kbd>N</kbd></dt><dd>Add a service</dd></div>
     <div><dt><kbd>⌘</kbd> <kbd>R</kbd></dt><dd>Reload</dd></div>
+    <div><dt><kbd>Ctrl</kbd></dt><dd>Replaces <kbd>⌘</kbd> on Windows</dd></div>
     <div><dt>Right-click</dt><dd>Mute, rename, move or remove</dd></div>
   </dl>
 </section>
@@ -102,21 +103,26 @@
   </div>
 </section>
 
-<section class="build" id="build">
+<section class="download" id="download">
   <div class="wrap">
     <div>
-      <h2>Build it on your Mac</h2>
-      <p>There is no ready-made download yet, so you build the app yourself. You need Git and Node 24. ChatRoost is developed and tested on Apple silicon.</p>
-      <p>When it finishes, drag ChatRoost from the folder that opens into Applications.</p>
-      <p>Screen sharing in calls is not supported.</p>
+      <h2>Download ChatRoost</h2>
+      <p>Pick the file for your computer on the release page. Screen sharing in calls is not supported.</p>
+      <p>Prefer to build it yourself? The steps are in the <a href="https://github.com/dexterns88/ChatRoost#build-and-run">README</a>.</p>
     </div>
-    <div class="code">
-      <pre tabindex="0" aria-label="Build commands"><code id="commands">git clone https://github.com/dexterns88/ChatRoost.git
-cd ChatRoost
-npm install
-npm run package
-open release/mac-arm64</code></pre>
-      <button type="button" id="copy" hidden>Copy commands</button>
+    <div class="files">
+      <dl>
+        <div><dt>Mac with Apple silicon (M1 or newer)</dt><dd>mac-arm64.dmg</dd></div>
+        <div><dt>Mac with Intel</dt><dd>mac-x64.dmg</dd></div>
+        <div><dt>Windows 10 or 11</dt><dd>windows-x64-setup.exe</dd></div>
+      </dl>
+      <a class="button" href="https://github.com/dexterns88/ChatRoost/releases/latest">Get the latest release</a>
+    </div>
+    <div class="first-run">
+      <h3>The first time you open it</h3>
+      <p>ChatRoost is not signed with a paid developer certificate, so your system shows a warning.</p>
+      <p><b>On a Mac:</b> open ChatRoost once and close the warning. Then go to System Settings, Privacy &amp; Security, and click Open Anyway.</p>
+      <p><b>On Windows:</b> click More info, then Run anyway.</p>
     </div>
   </div>
 </section>
@@ -127,20 +133,5 @@ open release/mac-arm64</code></pre>
     <p><a href="https://github.com/dexterns88/ChatRoost">Source on GitHub</a> <a href="https://github.com/dexterns88/ChatRoost/issues">Report a problem</a> <a href="https://github.com/dexterns88/ChatRoost/blob/main/LICENSE">MIT license</a></p>
   </div>
 </footer>
-<script>
-  const copy = document.getElementById('copy');
-  if (navigator.clipboard) {
-    copy.hidden = false;
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById('commands').textContent);
-        copy.textContent = 'Copied';
-      } catch {
-        copy.textContent = 'Could not copy, select the text';
-      }
-      setTimeout(() => { copy.textContent = 'Copy commands'; }, 2000);
-    });
-  }
-</script>
 </body>
 </html>
