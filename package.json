@@ -1,0 +1,45 @@
+{
+  "name": "chatroost",
+  "productName": "ChatRoost",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WhatsApp, Messenger and your other chat services in one desktop window",
+  "author": "dexterns88",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dexterns88/ChatRoost.git"
+  },
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p src/ui/tsconfig.json && cp src/ui/index.html src/ui/style.css dist/ui/",
+    "start": "npm run build && electron .",
+    "test": "npm run build && node --test 'dist/**/*.test.js'",
+    "package": "npm run build && electron-builder --mac dir"
+  },
+  "build": {
+    "appId": "io.github.dexterns88.chatroost",
+    "files": [
+      "dist/**/*",
+      "!dist/**/*.test.js"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.social-networking",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Kamera se koristi za video pozive.",
+        "NSMicrophoneUsageDescription": "Mikrofon se koristi za pozive i glasovne poruke."
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#14524b"/>
+  <!-- perch -->
+  <rect x="196" y="722" width="632" height="34" rx="17" fill="#e9b872"/>
+  <!-- legs -->
+  <path d="M478 660v70M560 660v70" stroke="#f28c38" stroke-width="26" stroke-linecap="round"/>
+  <!-- beak -->
+  <path d="M716 408l112 46-112 50z" fill="#f28c38"/>
+  <!-- body: a speech bubble whose tail is the bird's tail -->
+  <path d="M520 262c128 0 222 92 222 208s-94 208-222 208c-44 0-85-11-120-30-48 28-104 38-168 30 38-32 62-70 72-116-4-29-6-61-6-92 0-116 94-208 222-208z" fill="#fff6e6"/>
+  <circle cx="642" cy="420" r="27" fill="#14524b"/>
+  <!-- wing: message lines -->
+  <path d="M400 482h150M400 548h100" stroke="#14524b" stroke-width="30" stroke-linecap="round"/>
+</svg>

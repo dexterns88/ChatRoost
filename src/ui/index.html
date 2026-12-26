@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="sr-Latn">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:" />
+    <title>ChatRoost</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav aria-label="Servisi">
+      <div id="services"></div>
+      <button id="add" type="button" title="Dodaj servis (⌘N)" aria-label="Dodaj servis">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+    </nav>
+    <main id="message"></main>
+
+    <dialog id="dialog" aria-labelledby="dialog-title">
+      <form id="form" novalidate>
+        <h1 id="dialog-title"></h1>
+        <div id="new-only">
+          <div id="catalog"></div>
+          <p class="hint">Izaberi servis sa liste ili upiši bilo koju drugu adresu. Isti servis možeš dodati više puta, za različite naloge.</p>
+        </div>
+        <label id="url-field">Adresa <input id="url" type="text" inputmode="url" placeholder="https://" autocomplete="off" spellcheck="false" /></label>
+        <label>Naziv <input id="name" type="text" maxlength="40" autocomplete="off" /></label>
+        <p id="form-error" role="alert"></p>
+        <footer>
+          <button type="button" id="cancel">Otkaži</button>
+          <button type="submit" id="submit" class="primary"></button>
+        </footer>
+      </form>
+    </dialog>
+    <script src="ui.js"></script>
+  </body>
+</html>
